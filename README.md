@@ -51,6 +51,8 @@ The app stores your DJ roster locally in SQLite, auto-saves your work between se
   <img src="docs/screenshots/poster-event-info.png" width="70%" alt="Event info fields: title, date, subtitle, and font color">
   <img src="docs/screenshots/poster-assets.png" width="70%" alt="Asset section with background, club logo, and QR code">
 
+- **Custom Fonts** — Import your own `.ttf` or `.otf` file and apply it to all poster text. No font is bundled with the app (the default is the system sans-serif), so make sure your font's license covers your use. Imported fonts are stored in `%APPDATA%\VRCPosterCreator\fonts`
+
 - **Timeslot Scheduler** — Assign DJs to time slots; sort by start time
 
   <img src="docs/screenshots/timeslots.png" width="70%" alt="Timeslot rows with the DJ assignment dropdown open">

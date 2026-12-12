@@ -1,7 +1,6 @@
 package dev.vrcposter;
 
 import atlantafx.base.theme.PrimerDark;
-import dev.vrcposter.renderer.PosterRenderer;
 import dev.vrcposter.repository.DatabaseManager;
 import dev.vrcposter.repository.migration.Migration001_InitialSchema;
 import dev.vrcposter.repository.migration.MigrationRunner;
@@ -25,7 +24,6 @@ public class App extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         initAppDirectories();
-        loadEthnocentricFont();
 
         var databaseManager = new DatabaseManager(AppPaths.rosterDb());
         databaseManager.initialize();
@@ -69,24 +67,10 @@ public class App extends Application {
         }
     }
 
-    private void loadEthnocentricFont() {
-        try (var stream = App.class.getResourceAsStream("/dev/vrcposter/fonts/Ethnocentric.ttf")) {
-            if (stream == null) {
-                log.warn("Ethnocentric.ttf not found on classpath — fallback font will be used");
-                return;
-            }
-            java.awt.Font font = java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT, stream);
-            java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont(font);
-            PosterRenderer.registerFont(font);
-            log.info("Ethnocentric font registered: {}", font.getName());
-        } catch (Exception e) {
-            log.warn("Could not load Ethnocentric font — fallback font will be used", e);
-        }
-    }
-
     private void initAppDirectories() throws IOException {
         Files.createDirectories(AppPaths.logosDir());
         Files.createDirectories(AppPaths.assetsDir());
+        Files.createDirectories(AppPaths.fontsDir());
         Files.createDirectories(AppPaths.logsDir());
     }
 

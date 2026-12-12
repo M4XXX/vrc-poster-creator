@@ -20,6 +20,7 @@ public class PosterModel {
     private final StringProperty date = new SimpleStringProperty("");
     private final BooleanProperty showAvatarHint = new SimpleBooleanProperty(true);
     private final ObjectProperty<Color> fontColor = new SimpleObjectProperty<>(Color.WHITE);
+    private final ObjectProperty<PosterFont> font = new SimpleObjectProperty<>();
     private final ObjectProperty<Path> backgroundPath = new SimpleObjectProperty<>();
     private final ObjectProperty<Path> clubLogoPath = new SimpleObjectProperty<>();
     private final ObjectProperty<Path> qrCodePath = new SimpleObjectProperty<>();
@@ -56,6 +57,11 @@ public class PosterModel {
     public Color getFontColor() { return fontColor.get(); }
     public void setFontColor(Color value) { fontColor.set(value != null ? value : Color.WHITE); }
     public ObjectProperty<Color> fontColorProperty() { return fontColor; }
+
+    // font triad (null = system default)
+    public PosterFont getFont() { return font.get(); }
+    public void setFont(PosterFont value) { font.set(value); }
+    public ObjectProperty<PosterFont> fontProperty() { return font; }
 
     // backgroundPath triad
     public Path getBackgroundPath() { return backgroundPath.get(); }

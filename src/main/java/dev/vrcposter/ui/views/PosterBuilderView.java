@@ -5,6 +5,7 @@ import dev.vrcposter.ApplicationController;
 import dev.vrcposter.model.TimeslotEntry;
 import dev.vrcposter.ui.components.AssetThumbnail;
 import dev.vrcposter.ui.components.DJFormDialog;
+import dev.vrcposter.ui.components.FontPicker;
 import dev.vrcposter.ui.components.ExportSuccessBar;
 import dev.vrcposter.ui.components.PosterPreviewPanel;
 import dev.vrcposter.ui.components.StatusBar;
@@ -257,6 +258,8 @@ public class PosterBuilderView extends BorderPane {
         var fontColorRow = new HBox(8, new Label("Font color"), fontColorPicker);
         fontColorRow.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
 
+        var fontPicker = new FontPicker(stage, controller);
+
         // ── Assets section ─────────────────────────────────────────────
         var assetsHeader = new Label("ASSETS");
         assetsHeader.getStyleClass().add("section-header");
@@ -401,7 +404,7 @@ public class PosterBuilderView extends BorderPane {
         var assetsRow = new HBox(8, bgCol, logoCol, qrCol);
 
         var content = new VBox(8,
-            eventInfoHeader, titleField, dateField, subtitleField, fontColorRow,
+            eventInfoHeader, titleField, dateField, subtitleField, fontPicker, fontColorRow,
             new Separator(),
             timeslotsHeader,
             noRosterBanner,

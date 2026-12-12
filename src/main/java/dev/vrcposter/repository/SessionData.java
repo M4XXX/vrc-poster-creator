@@ -10,6 +10,7 @@ public class SessionData {
     public String clubLogoPath;
     public String qrCodePath;
     public String fontColor;
+    public String fontFile;
     public List<TimeslotData> timeslots;
 
     public static class TimeslotData {

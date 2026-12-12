@@ -11,17 +11,10 @@ public final class PosterRenderer {
 
     private static final Color BACKGROUND_FALLBACK = new Color(0x1a, 0x1a, 0x2e);
 
-    private static Font baseFont;
-
     private PosterRenderer() {}
 
-    /** Called once at startup with the font loaded from the classpath. */
-    public static void registerFont(Font font) {
-        baseFont = font;
-    }
-
-    private static Font posterFont(int style, float size) {
-        if (baseFont != null) return baseFont.deriveFont(style, size);
+    private static Font posterFont(PosterSnapshot snapshot, int style, float size) {
+        if (snapshot.font != null) return snapshot.font.deriveFont(style, size);
         return new Font(Font.SANS_SERIF, style, (int) size);
     }
 
@@ -93,7 +86,7 @@ public final class PosterRenderer {
         // Title
         String title = snapshot.title != null ? snapshot.title : "";
         if (!title.isBlank()) {
-            Font f = posterFont(Font.BOLD, titleSize);
+            Font f = posterFont(snapshot, Font.BOLD, titleSize);
             g.setFont(f);
             FontMetrics fm = g.getFontMetrics();
             y += fm.getAscent();
@@ -104,7 +97,7 @@ public final class PosterRenderer {
         // Date (rendered between title and subtitle)
         String date = snapshot.date != null ? snapshot.date : "";
         if (!date.isBlank()) {
-            Font f = posterFont(Font.PLAIN, subtitleSize);
+            Font f = posterFont(snapshot, Font.PLAIN, subtitleSize);
             g.setFont(f);
             FontMetrics fm = g.getFontMetrics();
             y += fm.getAscent();
@@ -115,7 +108,7 @@ public final class PosterRenderer {
         // Subtitle
         String subtitle = snapshot.subtitle != null ? snapshot.subtitle : "";
         if (!subtitle.isBlank()) {
-            Font f = posterFont(Font.BOLD, subtitleSize);
+            Font f = posterFont(snapshot, Font.BOLD, subtitleSize);
             g.setFont(f);
             FontMetrics fm = g.getFontMetrics();
             y += fm.getAscent();
@@ -136,8 +129,8 @@ public final class PosterRenderer {
         // 0.22 keeps the two-line block in the top ~70% of each row; the remaining space is the inter-row gap
         int infoFontSize = Math.max((int)(rowHeight * 0.22), 7);
         int nameFontSize = infoFontSize * 2;
-        Font nameFont = posterFont(Font.BOLD, nameFontSize);
-        Font infoFont = posterFont(Font.PLAIN, infoFontSize);
+        Font nameFont = posterFont(snapshot, Font.BOLD, nameFontSize);
+        Font infoFont = posterFont(snapshot, Font.PLAIN, infoFontSize);
 
         for (int i = 0; i < timeslots.size(); i++) {
             drawTimeslotRow(g, timeslots.get(i), startY + i * rowHeight, rowHeight, width, padding, nameFont, infoFont, snapshot.fontColor);
@@ -196,7 +189,7 @@ public final class PosterRenderer {
         int footerTextSize = (int)(width * 0.034);
 
         // Measure hint text first so images can be shifted up to make room
-        Font footerFont = posterFont(Font.PLAIN, footerTextSize);
+        Font footerFont = posterFont(snapshot, Font.PLAIN, footerTextSize);
         g.setFont(footerFont);
         FontMetrics fm = g.getFontMetrics();
         int hintBlockHeight = snapshot.showAvatarHint ? fm.getHeight() + padding / 2 : 0;

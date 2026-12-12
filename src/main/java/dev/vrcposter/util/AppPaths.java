@@ -25,6 +25,10 @@ public final class AppPaths {
         return appData().resolve("assets");
     }
 
+    public static Path fontsDir() {
+        return appData().resolve("fonts");
+    }
+
     public static Path logsDir() {
         return appData().resolve("logs");
     }

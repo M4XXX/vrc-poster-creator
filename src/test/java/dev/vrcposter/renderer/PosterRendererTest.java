@@ -1,5 +1,7 @@
 package dev.vrcposter.renderer;
 
+import dev.vrcposter.TestFonts;
+import dev.vrcposter.model.PosterFont;
 import dev.vrcposter.model.PosterModel;
 import dev.vrcposter.model.TimeslotEntry;
 import org.junit.jupiter.api.Test;
@@ -70,5 +72,29 @@ class PosterRendererTest {
         model.getTimeslots().add(entry);
         PosterSnapshot snapshot = PosterSnapshot.of(model);
         assertNotNull(PosterRenderer.render(snapshot, 540, 960));
+    }
+
+    @Test
+    void render_selectedFont_changesEveryTextArea() throws Exception {
+        PosterModel model = new PosterModel();
+        model.setTitle("TITLE");
+        model.setDate("Saturday");
+        TimeslotEntry entry = TimeslotEntry.create("9pm");
+        entry.setAssignedDjArtistName("DJ Test");
+        model.getTimeslots().add(entry);
+        BufferedImage withDefault = PosterRenderer.render(PosterSnapshot.of(model), 540, 960);
+
+        model.setFont(new PosterFont("serif.ttf",
+            java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT, TestFonts.serif().toFile())));
+        BufferedImage withSerif = PosterRenderer.render(PosterSnapshot.of(model), 540, 960);
+
+        // title zone, lineup zone, footer
+        int[][] bands = {{0, 211}, {211, 720}, {720, 960}};
+        for (int[] band : bands) {
+            assertFalse(java.util.Arrays.equals(
+                withDefault.getRGB(0, band[0], 540, band[1] - band[0], null, 0, 540),
+                withSerif.getRGB(0, band[0], 540, band[1] - band[0], null, 0, 540)),
+                "text unchanged in rows " + band[0] + "-" + band[1]);
+        }
     }
 }

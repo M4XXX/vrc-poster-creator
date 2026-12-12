@@ -30,6 +30,8 @@ public class PosterSnapshot {
     public final List<TimeslotSnapshot> timeslots;
     public final boolean showAvatarHint;
     public final java.awt.Color fontColor;
+    /** Imported font, or null for the system default. */
+    public final java.awt.Font font;
 
     private PosterSnapshot(
         String title,
@@ -40,7 +42,8 @@ public class PosterSnapshot {
         Path qrCodePath,
         List<TimeslotSnapshot> timeslots,
         boolean showAvatarHint,
-        java.awt.Color fontColor
+        java.awt.Color fontColor,
+        java.awt.Font font
     ) {
         this.title = title;
         this.subtitle = subtitle;
@@ -51,6 +54,7 @@ public class PosterSnapshot {
         this.timeslots = timeslots;
         this.showAvatarHint = showAvatarHint;
         this.fontColor = fontColor;
+        this.font = font;
     }
 
     /** Must be called on the JavaFX Application Thread. Captures all model state at this instant. */
@@ -76,7 +80,8 @@ public class PosterSnapshot {
             model.getQrCodePath(),
             slots,
             model.isShowAvatarHint(),
-            awtColor
+            awtColor,
+            model.getFont() != null ? model.getFont().font() : null
         );
     }
 }

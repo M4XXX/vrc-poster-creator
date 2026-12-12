@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import dev.vrcposter.model.DJRecord;
 import dev.vrcposter.model.DJRoster;
+import dev.vrcposter.model.PosterFont;
 import dev.vrcposter.model.PosterModel;
 import dev.vrcposter.model.TimeslotEntry;
 import dev.vrcposter.renderer.PreviewManager;
@@ -13,6 +14,7 @@ import dev.vrcposter.repository.DatabaseManager;
 import dev.vrcposter.repository.JsonSessionRepository;
 import dev.vrcposter.repository.SessionData;
 import dev.vrcposter.repository.SessionRepository;
+import dev.vrcposter.service.FontLibrary;
 import dev.vrcposter.service.PosterExportService;
 import dev.vrcposter.service.ServiceException;
 import dev.vrcposter.repository.DJRepository;
@@ -65,9 +67,15 @@ public class ApplicationController {
     private final PreviewManager previewManager;
     private final PosterExportService posterExportService;
     private final SessionRepository sessionRepository;
+    private final FontLibrary fontLibrary;
     private Consumer<String> saveStateCallback;
 
     public ApplicationController(DatabaseManager databaseManager) {
+        this(databaseManager, new JsonSessionRepository(), new FontLibrary(AppPaths.fontsDir()));
+    }
+
+    ApplicationController(DatabaseManager databaseManager, SessionRepository sessionRepository,
+                          FontLibrary fontLibrary) {
         this.databaseManager = databaseManager;
         this.executor = Executors.newScheduledThreadPool(2);
         this.debouncer = new DebounceUtil(executor, 300);
@@ -75,7 +83,8 @@ public class ApplicationController {
         this.djRoster = new DJRoster();
         this.previewManager = new PreviewManager(posterModel, executor);
         this.posterExportService = new PosterExportService();
-        this.sessionRepository = new JsonSessionRepository();
+        this.sessionRepository = sessionRepository;
+        this.fontLibrary = fontLibrary;
         wirePosterModelListeners();
         restoreOrInitSession();
         log.info("ApplicationController initialized");
@@ -118,6 +127,24 @@ public class ApplicationController {
     public void setPosterSubtitle(String value) { posterModel.setSubtitle(value); }
 
     public void setPosterDate(String value) { posterModel.setDate(value); }
+
+    // ── Fonts ────────────────────────────────────────────────────────────
+
+    /** Copies the file into the font library and selects it. Returns the name it is listed under. */
+    public String importFont(Path source) throws IOException {
+        PosterFont imported = fontLibrary.importFont(source);
+        posterModel.setFont(imported);
+        return imported.fileName();
+    }
+
+    /** Selects an imported font by name; null selects the system default. */
+    public void selectFont(String fileName) {
+        posterModel.setFont(fileName == null ? null : fontLibrary.load(fileName).orElse(null));
+    }
+
+    public List<String> listFonts() {
+        return fontLibrary.list();
+    }
 
     // ── PosterModel asset ingest methods (ARCH-7, ARCH-8, ARCH-9) ────────
 
@@ -231,6 +258,7 @@ public class ApplicationController {
         posterModel.qrCodePathProperty().addListener((obs, o, n) -> trigger.run());
         posterModel.showAvatarHintProperty().addListener((obs, o, n) -> trigger.run());
         posterModel.fontColorProperty().addListener((obs, o, n) -> trigger.run());
+        posterModel.fontProperty().addListener((obs, o, n) -> trigger.run());
         posterModel.getTimeslots().addListener(
             (ListChangeListener<TimeslotEntry>) c -> trigger.run());
     }
@@ -248,6 +276,22 @@ public class ApplicationController {
     private void persistSession() {
         // Must run on the JAT — reads JavaFX Property values before handing off to background task.
         notifySaveState("Saving…");
+        SessionData data = toSessionData();
+
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() throws Exception {
+                sessionRepository.save(data);
+                return null;
+            }
+        };
+        task.setOnSucceeded(e -> Platform.runLater(() -> notifySaveState("● Saved")));
+        task.setOnFailed(e -> log.error("Auto-save failed — session may not persist", task.getException()));
+        executor.submit(task);
+    }
+
+    /** Captures the poster state to be saved. Must run on the JAT once the toolkit is up. */
+    SessionData toSessionData() {
         String title = posterModel.getTitle();
         String subtitle = posterModel.getSubtitle();
         String date = posterModel.getDate();
@@ -281,17 +325,8 @@ public class ApplicationController {
         data.qrCodePath = qrPath;
         data.fontColor = fontColorHex;
         data.timeslots = slots;
-
-        Task<Void> task = new Task<>() {
-            @Override
-            protected Void call() throws Exception {
-                sessionRepository.save(data);
-                return null;
-            }
-        };
-        task.setOnSucceeded(e -> Platform.runLater(() -> notifySaveState("● Saved")));
-        task.setOnFailed(e -> log.error("Auto-save failed — session may not persist", task.getException()));
-        executor.submit(task);
+        data.fontFile = posterModel.getFont() != null ? posterModel.getFont().fileName() : null;
+        return data;
     }
 
     private void notifySaveState(String text) {
@@ -324,6 +359,8 @@ public class ApplicationController {
             try { posterModel.setFontColor(Color.web(data.fontColor)); }
             catch (IllegalArgumentException ignored) { /* corrupt value — keep default white */ }
         }
+
+        if (data.fontFile != null) selectFont(data.fontFile);
 
         if (data.backgroundPath != null) {
             Path p = Path.of(data.backgroundPath);
