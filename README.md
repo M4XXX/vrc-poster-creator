@@ -46,12 +46,12 @@ The app stores your DJ roster locally in SQLite, auto-saves your work between se
 
   <img src="docs/screenshots/dj-roster.png" width="49%" alt="DJ Manager listing the roster with logos, Discord names, and genres"> <img src="docs/screenshots/dj-edit.png" width="49%" alt="Edit DJ dialog with artist details and logo">
 
-- **Poster Builder** — Set event title, subtitle, date, background image, club logo, and QR code
+- **Poster Builder** — Set event title, subtitle, date, font, font color, background image, club logo, and QR code
 
-  <img src="docs/screenshots/poster-event-info.png" width="70%" alt="Event info fields: title, date, subtitle, and font color">
+  <img src="docs/screenshots/poster-event-info.png" width="70%" alt="Event info fields: title, date, subtitle, font with import button, and font color">
   <img src="docs/screenshots/poster-assets.png" width="70%" alt="Asset section with background, club logo, and QR code">
 
-- **Custom Fonts** — Import your own `.ttf` or `.otf` file and apply it to all poster text. No font is bundled with the app (the default is the system sans-serif), so make sure your font's license covers your use. Imported fonts are stored in `%APPDATA%\VRCPosterCreator\fonts`
+- **Custom Fonts** — Import your own `.ttf` or `.otf` file and apply it to all poster text. No font is bundled with the app (the default is the system sans-serif), so make sure your font's license covers your use. Click **Import…** next to the font dropdown; the selection is remembered. Imported fonts are stored in `%APPDATA%\VRCPosterCreator\fonts`. The screenshots use [Lato](https://fonts.google.com/specimen/Lato)
 
 - **Timeslot Scheduler** — Assign DJs to time slots; sort by start time
 
